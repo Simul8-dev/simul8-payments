@@ -19,7 +19,7 @@
 //!   instruction input.
 
 use axum::extract::State;
-use axum::http::StatusCode;
+use axum::http::{HeaderMap, StatusCode};
 use axum::Json;
 use serde_json::{json, Value};
 use uuid::Uuid;
@@ -143,14 +143,14 @@ fn answer_from(req: &Value) -> SchemeAnswer {
               (status = 422, description = "Invalid acknowledgement")))]
 pub async fn sepa_credit_transfer(
     State(state): State<AppState>,
+    headers: HeaderMap,
     Json(req): Json<Value>,
 ) -> Result<Json<Value>, (StatusCode, String)> {
-    if let Some(env_id) = state.env_id {
-        if let Err((status, msg)) =
-            simul8::runtime::gate_protocol(&state.runtime, env_id, "sepa-credit-transfer").await
-        {
-            return Err((status, msg));
-        }
+    if let Err((status, msg)) =
+        simul8::runtime::gate_protocol(&state.runtime, state.env_id, &headers, "sepa-credit-transfer")
+            .await
+    {
+        return Err((status, msg));
     }
 
     transfer(State(state), Json(req), SchemeChannel::Domestic, "sepa-credit-transfer").await
@@ -166,14 +166,14 @@ pub async fn sepa_credit_transfer(
               (status = 422, description = "Invalid acknowledgement")))]
 pub async fn sepa_instant(
     State(state): State<AppState>,
+    headers: HeaderMap,
     Json(req): Json<Value>,
 ) -> Result<Json<Value>, (StatusCode, String)> {
-    if let Some(env_id) = state.env_id {
-        if let Err((status, msg)) =
-            simul8::runtime::gate_protocol(&state.runtime, env_id, "sepa-instant").await
-        {
-            return Err((status, msg));
-        }
+    if let Err((status, msg)) =
+        simul8::runtime::gate_protocol(&state.runtime, state.env_id, &headers, "sepa-instant")
+            .await
+    {
+        return Err((status, msg));
     }
 
     transfer(State(state), Json(req), SchemeChannel::RealTime, "sepa-instant").await
@@ -189,14 +189,14 @@ pub async fn sepa_instant(
               (status = 422, description = "Invalid acknowledgement")))]
 pub async fn fedwire_transfer(
     State(state): State<AppState>,
+    headers: HeaderMap,
     Json(req): Json<Value>,
 ) -> Result<Json<Value>, (StatusCode, String)> {
-    if let Some(env_id) = state.env_id {
-        if let Err((status, msg)) =
-            simul8::runtime::gate_protocol(&state.runtime, env_id, "fedwire").await
-        {
-            return Err((status, msg));
-        }
+    if let Err((status, msg)) =
+        simul8::runtime::gate_protocol(&state.runtime, state.env_id, &headers, "fedwire")
+            .await
+    {
+        return Err((status, msg));
     }
 
     transfer(State(state), Json(req), SchemeChannel::CrossBorder, "fedwire").await
@@ -258,14 +258,14 @@ async fn transfer(
     responses((status = 200, description = "Receive indication mapped")))]
 pub async fn swift_agi(
     State(state): State<AppState>,
+    headers: HeaderMap,
     Json(req): Json<Value>,
 ) -> Result<Json<Value>, (StatusCode, String)> {
-    if let Some(env_id) = state.env_id {
-        if let Err((status, msg)) =
-            simul8::runtime::gate_protocol(&state.runtime, env_id, "swift-agi").await
-        {
-            return Err((status, msg));
-        }
+    if let Err((status, msg)) =
+        simul8::runtime::gate_protocol(&state.runtime, state.env_id, &headers, "swift-agi")
+            .await
+    {
+        return Err((status, msg));
     }
     let message_type = field(&req, "message_type", "pacs.008");
     let message_id = field(&req, "message_id", "MSG-1");
