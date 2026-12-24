@@ -145,6 +145,14 @@ pub async fn sepa_credit_transfer(
     State(state): State<AppState>,
     Json(req): Json<Value>,
 ) -> Result<Json<Value>, (StatusCode, String)> {
+    if let Some(env_id) = state.env_id {
+        if let Err((status, msg)) =
+            simul8::runtime::gate_protocol(&state.runtime, env_id, "sepa-credit-transfer").await
+        {
+            return Err((status, msg));
+        }
+    }
+
     transfer(State(state), Json(req), SchemeChannel::Domestic, "sepa-credit-transfer").await
 }
 
@@ -160,6 +168,14 @@ pub async fn sepa_instant(
     State(state): State<AppState>,
     Json(req): Json<Value>,
 ) -> Result<Json<Value>, (StatusCode, String)> {
+    if let Some(env_id) = state.env_id {
+        if let Err((status, msg)) =
+            simul8::runtime::gate_protocol(&state.runtime, env_id, "sepa-instant").await
+        {
+            return Err((status, msg));
+        }
+    }
+
     transfer(State(state), Json(req), SchemeChannel::RealTime, "sepa-instant").await
 }
 
@@ -175,6 +191,14 @@ pub async fn fedwire_transfer(
     State(state): State<AppState>,
     Json(req): Json<Value>,
 ) -> Result<Json<Value>, (StatusCode, String)> {
+    if let Some(env_id) = state.env_id {
+        if let Err((status, msg)) =
+            simul8::runtime::gate_protocol(&state.runtime, env_id, "fedwire").await
+        {
+            return Err((status, msg));
+        }
+    }
+
     transfer(State(state), Json(req), SchemeChannel::CrossBorder, "fedwire").await
 }
 
@@ -235,7 +259,14 @@ async fn transfer(
 pub async fn swift_agi(
     State(state): State<AppState>,
     Json(req): Json<Value>,
-) -> Json<Value> {
+) -> Result<Json<Value>, (StatusCode, String)> {
+    if let Some(env_id) = state.env_id {
+        if let Err((status, msg)) =
+            simul8::runtime::gate_protocol(&state.runtime, env_id, "swift-agi").await
+        {
+            return Err((status, msg));
+        }
+    }
     let message_type = field(&req, "message_type", "pacs.008");
     let message_id = field(&req, "message_id", "MSG-1");
     let direction = field(&req, "direction", "inbound");
@@ -260,7 +291,7 @@ pub async fn swift_agi(
     let run_id = record_simulated(&state, "swift-agi", req, response.clone(), "mapped").await;
     let mut out = response;
     out["run_id"] = json!(run_id);
-    Json(out)
+    Ok(Json(out))
 }
 
 #[cfg(test)]
