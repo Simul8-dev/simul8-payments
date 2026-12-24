@@ -1,0 +1,129 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Simul8:Payments",
+    "description": "Simul8:Payments - the outbound payment scheme and bank rail simulator",
+    "license": {
+      "name": "MIT OR Apache-2.0",
+      "identifier": "MIT OR Apache-2.0"
+    },
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/v1/fedwire/transfer": {
+      "post": {
+        "tags": [
+          "rails"
+        ],
+        "summary": "`POST /v1/fedwire/transfer` - play one FedWire transfer (PAY-1).",
+        "description": "# Errors\nReturns 422 when the acknowledgement fails the validator.",
+        "operationId": "fedwire_transfer",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {}
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "FedWire transfer acknowledged"
+          },
+          "422": {
+            "description": "Invalid acknowledgement"
+          }
+        }
+      }
+    },
+    "/v1/health": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "`GET /v1/health` - liveness probe.",
+        "operationId": "health",
+        "responses": {
+          "200": {
+            "description": "Service is alive"
+          }
+        }
+      }
+    },
+    "/v1/sepa/credit-transfer": {
+      "post": {
+        "tags": [
+          "rails"
+        ],
+        "summary": "`POST /v1/sepa/credit-transfer` - play one SEPA credit transfer (PAY-1).",
+        "description": "# Errors\nReturns 422 when the acknowledgement fails the validator.",
+        "operationId": "sepa_credit_transfer",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {}
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "SEPA credit transfer acknowledged"
+          },
+          "422": {
+            "description": "Invalid acknowledgement"
+          }
+        }
+      }
+    },
+    "/v1/sepa/instant": {
+      "post": {
+        "tags": [
+          "rails"
+        ],
+        "summary": "`POST /v1/sepa/instant` - play one SEPA Instant / TIPS transfer (PAY-2).",
+        "description": "# Errors\nReturns 422 when the acknowledgement fails the validator.",
+        "operationId": "sepa_instant",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {}
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "SEPA instant transfer acknowledged"
+          },
+          "422": {
+            "description": "Invalid acknowledgement"
+          }
+        }
+      }
+    },
+    "/v1/swift/agi": {
+      "post": {
+        "tags": [
+          "rails"
+        ],
+        "summary": "`POST /v1/swift/agi` - map a SWIFT AGI receive indication to an instruction\ninput (PAY-2).",
+        "operationId": "swift_agi",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {}
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Receive indication mapped"
+          }
+        }
+      }
+    }
+  },
+  "components": {}
+}

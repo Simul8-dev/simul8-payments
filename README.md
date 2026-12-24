@@ -1,6 +1,6 @@
 # Simul8:Payments
 
-**Website: [simul8.sentin8.dev](https://simul8.sentin8.dev/)** - the product
+**Website: [simul.sentin8.dev](https://simul.sentin8.dev/)** - the product
 pages, the per-service design of record, and the security model.
 
 The outbound payment scheme and bank rail outside world (PAY-1, PAY-2).
